@@ -1,6 +1,34 @@
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+
+# Python virtual environments
 .venv/
+venv/
+
+# Python cache
 __pycache__/
 *.py[cod]
-.env
+
+# Testing and type checking
 .pytest_cache/
 .mypy_cache/
+
+# Temporary backup files
+*.auth-backup
+*.dashboard-backup
+*.import-backup
+*.inventory-backup
+*.menu-backup
+*.sales-backup
+*~
+
+# IDE and editor
+.vscode/
+.idea/
+
+# OS files
+.DS_Store
+Thumbs.db
