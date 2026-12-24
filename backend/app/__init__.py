@@ -1,3 +1,4 @@
+from app.extensions import jwt
 from flask import Flask
 from config import Config
 from app.extensions import db, migrate
@@ -15,6 +16,7 @@ def create_app():
 
     migrate.init_app(app, db)
 
+    jwt.init_app(app)
     app.register_blueprint(api_v1_bp)
 
     return app
