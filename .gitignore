@@ -32,3 +32,5 @@ __pycache__/
 # OS files
 .DS_Store
 Thumbs.db
+# Microsoft Office temporary files
+~$*.docx
