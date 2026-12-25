@@ -1,36 +1,123 @@
+# ============================================================
+# FOODPULSE - GITIGNORE
+# Flask | React | PostgreSQL | Apache Airflow | AWS S3
+# ============================================================
 
-# Environment variables and secrets
+# Environment Variables and Secrets
 .env
 .env.*
 !.env.example
+.envrc
 
-# Python virtual environments
+.aws/
+credentials
+secrets/
+
+*.pem
+*.key
+*.p12
+*.pfx
+
+# Python Virtual Environments
 .venv/
 venv/
+env/
+ENV/
 
-# Python cache
+# Python Cache and Generated Files
 __pycache__/
 *.py[cod]
-
-# Testing and type checking
+*$py.class
+*.egg-info/
+.eggs/
 .pytest_cache/
 .mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+build/
+dist/
 
-# Temporary backup files
+# Testing and Type Checking
+.tox/
+.nox/
+
+# Project Backups and Temporary Files
+/backups/
+*.bak
+*.backup
+*.bkp
+*.old
+*.orig
+*.tmp
+*.swp
+*~
+
+*.py.*-backup
 *.auth-backup
 *.dashboard-backup
 *.import-backup
 *.inventory-backup
 *.menu-backup
 *.sales-backup
-*~
 
-# IDE and editor
+# Apache Airflow
+logs/
+*.log
+
+airflow.db
+airflow.db-shm
+airflow.db-wal
+
+airflow-webserver.pid
+airflow-scheduler.pid
+
+standalone_admin_password.txt
+simple_auth_manager_passwords.json
+simple_auth_manager_passwords.json.generated
+
+# Database Files and Data Dumps
+*.sqlite
+*.sqlite3
+*.db
+*.dump
+
+postgres_data/
+pgdata/
+
+# Local Data and User Uploads
+uploads/
+downloads/
+temp/
+tmp/
+
+# React / Node.js / Vite
+node_modules/
+dist/
+.vite/
+coverage/
+
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# IDE and Code Editors
 .vscode/
 .idea/
 
-# OS files
-.DS_Store
+# Windows and macOS
 Thumbs.db
-# Microsoft Office temporary files
-~$*.docx
+Desktop.ini
+.DS_Store
+
+# Microsoft Office Temporary Files
+~$*
+
+# Optional Document Exclusions
+# *.txt
+# *.docx
+
+# ============================================================
+# END OF FOODPULSE .GITIGNORE
+# ============================================================

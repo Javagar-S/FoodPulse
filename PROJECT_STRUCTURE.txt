@@ -1,0 +1,115 @@
+FoodPulse/
+├── backend
+│   ├── app
+│   │   ├── api
+│   │   │   ├── v1
+│   │   │   │   ├── __init__.py
+│   │   │   │   ├── __init__.py.auth-backup
+│   │   │   │   ├── __init__.py.dashboard-backup
+│   │   │   │   ├── __init__.py.import-backup
+│   │   │   │   ├── __init__.py.inventory-backup
+│   │   │   │   ├── __init__.py.menu-backup
+│   │   │   │   ├── __init__.py.sales-backup
+│   │   │   │   ├── analytics.py
+│   │   │   │   ├── auth.py
+│   │   │   │   ├── dashboard.py
+│   │   │   │   ├── health.py
+│   │   │   │   ├── imports.py
+│   │   │   │   ├── ingredients.py
+│   │   │   │   ├── inventory.py
+│   │   │   │   ├── menu.py
+│   │   │   │   ├── recipes.py
+│   │   │   │   └── sales.py
+│   │   │   └── __init__.py
+│   │   ├── models
+│   │   │   ├── __init__.py
+│   │   │   ├── __init__.py.auth-backup
+│   │   │   ├── __init__.py.import-backup
+│   │   │   ├── category.py
+│   │   │   ├── import_batch.py
+│   │   │   ├── ingredient.py
+│   │   │   ├── inventory.py
+│   │   │   ├── menu_item.py
+│   │   │   ├── order.py
+│   │   │   ├── order_item.py
+│   │   │   ├── recipe_item.py
+│   │   │   ├── restaurant.py
+│   │   │   ├── sales_channel.py
+│   │   │   ├── stock_movement.py
+│   │   │   └── user.py
+│   │   ├── services
+│   │   │   ├── analytics_service.py
+│   │   │   ├── auth_service.py
+│   │   │   ├── costing_service.py
+│   │   │   ├── import_service.py
+│   │   │   ├── inventory_service.py
+│   │   │   ├── order_service.py
+│   │   │   └── warehouse_analytics_service.py
+│   │   ├── __init__.py
+│   │   ├── extensions.py
+│   │   └── warehouse.py
+│   ├── migrations
+│   │   ├── versions
+│   │   │   ├── 378c8ee7f911_add_sales_channels_orders_and_order_.py
+│   │   │   ├── 412ba2ae7922_add_import_batch_history.py
+│   │   │   ├── 494f43181325_add_users_and_authentication.py
+│   │   │   ├── 6bc386f73105_create_restaurant_category_and_menu_.py
+│   │   │   └── edc234337207_add_ingredient_recipe_and_inventory_.py
+│   │   ├── alembic.ini
+│   │   ├── env.py
+│   │   ├── README
+│   │   └── script.py.mako
+│   ├── sample_data
+│   │   └── sales_import.csv
+│   ├── config.py
+│   ├── create_admin.py
+│   ├── package-lock.json
+│   ├── run.py
+│   ├── seed.py
+│   ├── setup_auth.py
+│   ├── setup_aws_s3.py
+│   ├── setup_dashboard_api.py
+│   ├── setup_import_api.py
+│   ├── setup_inventory_api.py
+│   ├── setup_menu_api.py
+│   └── setup_sales_api.py
+├── backups
+│   └── silver_setup
+│       ├── foodpulse_etl.py
+│       └── transform_data.py
+├── data_engineering
+│   ├── dags
+│   │   ├── foodpulse_etl.py
+│   │   ├── foodpulse_etl.py.bak
+│   │   ├── hello_foodpulse.py
+│   │   └── postgres_extraction.py
+│   ├── scripts
+│   │   ├── __init__.py
+│   │   ├── build_gold.py
+│   │   ├── export_postgres.py
+│   │   ├── load_warehouse.py
+│   │   ├── postgres_client.py
+│   │   ├── s3_client.py
+│   │   ├── test_postgres.py
+│   │   ├── test_s3.py
+│   │   ├── transform_data.py
+│   │   └── warehouse_client.py
+│   ├── sql
+│   │   ├── 01_warehouse_setup.sql
+│   │   ├── 02_staging_tables.sql
+│   │   ├── 03_star_schema.sql
+│   │   ├── 04_build_gold.sql
+│   │   └── 05_analytics_views.sql
+│   ├── __init__.py
+│   └── Dockerfile
+├── .gitignore
+├── docker-compose.airflow.yml
+├── docker-compose.yml
+├── docs.docx
+├── package-lock.json
+├── PROJECT_STRUCTURE.txt
+├── README.md
+├── requirements.txt
+├── setup_aws_s3.py
+├── structure.txt
+└── ~$docs.docx

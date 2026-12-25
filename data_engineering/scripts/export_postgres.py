@@ -8,15 +8,10 @@ from uuid import uuid4
 
 import pandas as pd
 
-from sqlalchemy import create_engine, text
-from dotenv import load_dotenv
+from sqlalchemy import text
 
+from .postgres_client import get_postgres_engine
 from .s3_client import upload_file
-
-
-ROOT_DIR = Path(__file__).resolve().parents[2]
-
-load_dotenv(ROOT_DIR / ".env")
 
 
 TABLES = [
@@ -34,7 +29,7 @@ TABLES = [
 
 def export_postgres():
 
-    database_url = os.environ["DATABASE_URL"]
+    engine = get_postgres_engine()
 
     bronze_prefix = os.getenv(
         "S3_BRONZE_PREFIX",
@@ -42,9 +37,7 @@ def export_postgres():
     )
 
     now = datetime.now(timezone.utc)
-
     run_date = now.strftime("%Y-%m-%d")
-
     run_id = uuid4().hex
 
     base_prefix = (
@@ -53,14 +46,11 @@ def export_postgres():
         f"run_id={run_id}"
     )
 
-    engine = create_engine(
-        database_url,
-        pool_pre_ping=True
-    )
-
     manifest = {
         "run_id": run_id,
+        "source": "postgresql",
         "extracted_at": now.isoformat(),
+        "extraction_type": "full_snapshot",
         "tables": {}
     }
 
@@ -70,7 +60,8 @@ def export_postgres():
 
             local_dir = Path(directory)
 
-            # Use a consistent database snapshot.
+            # STEP 1: Extract a consistent database snapshot.
+
             with engine.connect().execution_options(
                 isolation_level="REPEATABLE READ"
             ) as connection:
@@ -94,7 +85,7 @@ def export_postgres():
 
                         chunks = pd.read_sql_query(
                             text(
-                                f"SELECT * FROM {table}"
+                                f"SELECT * FROM public.{table}"
                             ),
                             connection,
                             chunksize=10000,
@@ -105,38 +96,75 @@ def export_postgres():
 
                             chunk.to_csv(
                                 local_file,
-                                mode=(
-                                    "w"
-                                    if first_chunk
-                                    else "a"
-                                ),
+                                mode="w" if first_chunk else "a",
                                 header=first_chunk,
                                 index=False,
                                 encoding="utf-8"
                             )
 
                             total_rows += len(chunk)
-
                             first_chunk = False
 
-                        object_key = (
-                            f"{base_prefix}/{table}.csv"
-                        )
+                        # Ensure empty tables have CSV headers.
 
-                        print(
-                            f"Extracted rows: {total_rows}"
-                        )
+                        if first_chunk:
 
-                        uri = upload_file(
-                            local_file,
-                            object_key
-                        )
+                            empty_df = pd.read_sql_query(
+                                text(
+                                    f"SELECT * FROM public.{table} LIMIT 0"
+                                ),
+                                connection
+                            )
+
+                            empty_df.to_csv(
+                                local_file,
+                                index=False,
+                                encoding="utf-8"
+                            )
 
                         manifest["tables"][table] = {
-                            "rows": total_rows,
-                            "object_key": object_key,
-                            "s3_uri": uri
+                            "rows": total_rows
                         }
+
+                        print(
+                            f"{table}: {total_rows} rows"
+                        )
+
+            # STEP 2: Upload CSV files after closing
+            # the database transaction.
+
+            for table in TABLES:
+
+                local_file = local_dir / f"{table}.csv"
+
+                object_key = (
+                    f"{base_prefix}/{table}.csv"
+                )
+
+                uri = upload_file(
+                    local_file,
+                    object_key
+                )
+
+                manifest["tables"][table].update({
+                    "object_key": object_key,
+                    "s3_uri": uri
+                })
+
+            # STEP 3: Generate complete manifest.
+
+            manifest["total_tables"] = len(TABLES)
+
+            manifest["total_rows"] = sum(
+                item["rows"]
+                for item in manifest["tables"].values()
+            )
+
+            manifest_key = (
+                f"{base_prefix}/manifest.json"
+            )
+
+            manifest["manifest_key"] = manifest_key
 
             manifest_file = (
                 local_dir / "manifest.json"
@@ -148,18 +176,21 @@ def export_postgres():
             )
 
             # Upload manifest last.
-            # Its existence marks a completed extraction.
 
             upload_file(
                 manifest_file,
-                f"{base_prefix}/manifest.json"
+                manifest_key
             )
 
-        print("\nExport completed successfully!")
+        print("\n" + "=" * 45)
+        print("BRONZE EXTRACTION SUCCESSFUL")
+        print("=" * 45)
 
         print(f"Run ID: {run_id}")
-
+        print(f"Total tables: {manifest['total_tables']}")
+        print(f"Total rows: {manifest['total_rows']}")
         print(f"Output prefix: {base_prefix}")
+        print(f"Manifest key: {manifest_key}")
 
         return manifest
 
@@ -170,4 +201,3 @@ def export_postgres():
 
 if __name__ == "__main__":
     export_postgres()
-

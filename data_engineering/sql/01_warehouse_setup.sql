@@ -1,0 +1,24 @@
+BEGIN;
+
+CREATE SCHEMA IF NOT EXISTS staging;
+
+CREATE SCHEMA IF NOT EXISTS core;
+
+CREATE SCHEMA IF NOT EXISTS analytics;
+
+CREATE SCHEMA IF NOT EXISTS audit;
+
+CREATE TABLE IF NOT EXISTS audit.etl_run_log (
+    run_id TEXT PRIMARY KEY,
+    status TEXT NOT NULL,
+    source_rows BIGINT NOT NULL DEFAULT 0,
+    valid_rows BIGINT NOT NULL DEFAULT 0,
+    rejected_rows BIGINT NOT NULL DEFAULT 0,
+    extracted_at TIMESTAMPTZ,
+    loaded_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
+);
+
+ALTER TABLE audit.etl_run_log
+ADD COLUMN IF NOT EXISTS error_message TEXT;
+
+COMMIT;
